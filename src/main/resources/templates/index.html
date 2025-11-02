@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - 订单管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2>订单管理系统</h2>
+            <div class="nav-links">
+                <a th:href="@{/}">首页</a>
+                <a th:href="@{/orders}">订单管理</a>
+                <a th:href="@{/users}" sec:authorize="hasRole('ADMIN')">用户管理</a>
+                <a th:href="@{/roles}" sec:authorize="hasRole('ADMIN')">角色管理</a>
+                <span class="user-info" sec:authentication="name">用户名</span>
+                <a th:href="@{/logout}">退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>欢迎, <span th:text="${username}">用户</span>!</h1>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>订单管理</h3>
+                    <p>查看和管理所有订单信息</p>
+                    <a th:href="@{/orders}" class="btn btn-primary">进入订单管理</a>
+                </div>
+                <div class="card" sec:authorize="hasRole('ADMIN')">
+                    <h3>用户管理</h3>
+                    <p>管理系统用户账户和权限</p>
+                    <a th:href="@{/users}" class="btn btn-primary">进入用户管理</a>
+                </div>
+                <div class="card" sec:authorize="hasRole('ADMIN')">
+                    <h3>角色管理</h3>
+                    <p>管理系统角色和权限</p>
+                    <a th:href="@{/roles}" class="btn btn-primary">进入角色管理</a>
+                </div>
+            </div>
+            
+            <div th:if="${isAdmin != null && !isAdmin}" class="info-box">
+                <p>您当前是销售角色，只能访问订单管理模块。</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

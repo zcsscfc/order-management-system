@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 订单管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2>订单管理系统</h2>
+            <div class="nav-links">
+                <a th:href="@{/}">首页</a>
+                <a th:href="@{/orders}" class="active">订单管理</a>
+                <a th:href="@{/roles}" sec:authorize="hasRole('ADMIN')">角色管理</a>
+                <span class="user-info" sec:authentication="name">用户名</span>
+                <a th:href="@{/logout}">退出</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>订单管理</h1>
+            <a th:href="@{/orders/new}" class="btn btn-primary">新建订单</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>订单号</th>
+                        <th>客户名称</th>
+                        <th>产品名称</th>
+                        <th>数量</th>
+                        <th>单价</th>
+                        <th>总金额</th>
+                        <th>状态</th>
+                        <th>订单日期</th>
+                        <th>创建人</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(orders)}">
+                        <td colspan="10" class="text-center">暂无订单数据</td>
+                    </tr>
+                    <tr th:each="order : ${orders}">
+                        <td th:text="${order.orderNumber}"></td>
+                        <td th:text="${order.customerName}"></td>
+                        <td th:text="${order.productName}"></td>
+                        <td th:text="${order.quantity}"></td>
+                        <td th:text="${#numbers.formatDecimal(order.price, 1, 2)}">¥</td>
+                        <td th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">¥</td>
+                        <td>
+                            <span th:if="${order.status.toString() == 'PENDING'}" 
+                                  class="status-badge status-pending">待确认</span>
+                            <span th:if="${order.status.toString() == 'CONFIRMED'}" 
+                                  class="status-badge status-confirmed">已确认</span>
+                            <span th:if="${order.status.toString() == 'SHIPPED'}" 
+                                  class="status-badge status-shipped">已发货</span>
+                            <span th:if="${order.status.toString() == 'DELIVERED'}" 
+                                  class="status-badge status-delivered">已交付</span>
+                            <span th:if="${order.status.toString() == 'CANCELLED'}" 
+                                  class="status-badge status-cancelled">已取消</span>
+                        </td>
+                        <td th:text="${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td th:text="${order.createdBy != null ? order.createdBy.name : ''}"></td>
+                        <td>
+                            <a th:href="@{/orders/edit/{id}(id=${order.id})}" class="btn btn-sm btn-edit">编辑</a>
+                            <a th:href="@{/orders/delete/{id}(id=${order.id})}" 
+                               class="btn btn-sm btn-delete" 
+                               onclick="return confirm('确定要删除这个订单吗？')">删除</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
+
